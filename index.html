@@ -1,9 +1,183 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Zen Acoustic Thoughtboard</title></head>
-<body style="background:#12151a;color:#e6edf3;font-family:sans-serif;padding:1rem;">
-  <button id="muteBtn">Sound: Muted</button>
-  <select id="mode"><option value="synth">WebAudio Synth</option><option value="wav">Local WAV</option></select>
-  <div id="board" style="display:grid;gap:1rem;margin-top:1rem;"></div>
-</body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zen-acoustic-thoughtboard</title>
+  <style>
+    :root { --bg:#0f1318; --surface:#161b22; --border:#2b323b; --text:#e6edf3; --muted:#8b949e; --accent:#93c5fd; --mono:ui-monospace,monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:1rem; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; line-height:1.5; }
+    header, main { max-width:960px; margin:0 auto 1rem auto; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem; }
+    h1 { margin:0; font-size:1.15rem; font-family:var(--mono); }
+    .btn-group { display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; margin-bottom:0.65rem; }
+    button, input { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.45rem 0.7rem; font-family:var(--mono); font-size:0.78rem; }
+    button { cursor:pointer; }
+    button.active { background:#1f3a5f; border-color:var(--accent); color:#fff; }
+    .tier { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+    .tier-head { display:flex; justify-content:space-between; font-family:var(--mono); font-size:0.82rem; color:var(--muted); margin-bottom:0.65rem; }
+    .guide { background:#0b0e12; border-left:3px solid var(--accent); padding:0.65rem; font-size:0.82rem; color:var(--muted); }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:0.35rem; }
+    canvas { width:100%; height:200px; background:#0b0e12; border:1px solid var(--border); border-radius:6px; margin-bottom:0.85rem; display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:0.75rem; }
+    .card { background:var(--bg); border:1px solid var(--border); border-top-width:4px; border-radius:6px; padding:0.75rem; display:flex; flex-direction:column; gap:0.45rem; }
+    .audit-tags { display:none; flex-wrap:wrap; gap:0.25rem; border-top:1px dashed var(--border); padding-top:0.4rem; }
+    body.audit-mode .audit-tags { display:flex; }
+    .tag-btn { font-size:0.68rem; padding:0.2rem 0.4rem; opacity:0.5; }
+    .tag-btn.checked { opacity:1; border-color:#86efac; color:#86efac; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🌸🪷 zen-acoustic-thoughtboard</h1>
+      <div style="font-size:0.75rem;color:var(--muted);">Zero-Dependency Spatial Board · &le; 680 Hz Navarasa Audio · 0 B Egress</div>
+    </div>
+    <div class="btn-group" style="margin:0;">
+      <button type="button" id="btn-mute">1. Sound: Muted</button>
+      <button type="button" id="btn-backend">Audio: WebAudio Synth</button>
+      <button type="button" id="btn-audit">7-Boundary Audit: Off</button>
+      <button type="button" id="btn-export">Export JSON</button>
+    </div>
+  </header>
+  <main>
+    <section class="tier">
+      <div class="tier-head"><span>🩵 CANOPY · HOW THIS BOARD WORKS</span><span>ΔAltitude = 0</span></div>
+      <div class="guide">
+        <strong>Step 1 (Audio):</strong> Tap <b>1. Sound: Muted</b> to unlock WebAudio (&le; 680 Hz safety filter).<br>
+        <strong>Step 2 (Compose):</strong> Pick a <b>Grammar</b> button and a <b>Navarasa</b> tone, then tap <b>+ Add Tile</b>.<br>
+        <strong>Step 3 (Interact &amp; Audit):</strong> Tap any canvas node or <b>Chime</b> button. Toggle <b>7-Boundary Audit: On</b> to tag cards, then click <b>Export JSON</b>.
+      </div>
+    </section>
+    <section class="tier">
+      <div class="tier-head"><span>💠 BRIDGE · BUTTON COMPOSER</span><span>Deterministic Seed</span></div>
+      <div class="btn-group" id="grammar-buttons"></div>
+      <div class="btn-group" id="rasa-buttons"></div>
+      <div class="btn-group" style="margin-bottom:0;">
+        <input type="number" id="seed-input" value="42" style="width:75px;" />
+        <input type="text" id="custom-note" placeholder="Optional custom note (blank = expand grammar)..." style="flex:1;min-width:180px;" />
+        <button type="button" id="btn-add-card" class="active">+ Add Tile</button>
+      </div>
+      <div id="status" style="font-family:var(--mono);font-size:0.76rem;color:var(--accent);margin-top:0.5rem;">Ready.</div>
+    </section>
+    <section class="tier">
+      <div class="tier-head"><span>🌸 FLOOR · CONSTELLATION CANVAS &amp; CARDS</span><span id="card-count">0 Tiles</span></div>
+      <canvas id="canvas" width="900" height="200"></canvas>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+  <script type="module">
+    import { NAVARASA_THREADS, BoardAudioRouter, clampSafeHz } from "./src/board-audio.js";
+    import { DEFAULT_GRAMMAR, expandCard } from "./src/board-grammar.js";
+    const GRAMMARS = {
+      sanctuary: { label: "Grammar: Sanctuary", data: DEFAULT_GRAMMAR },
+      witness: { label: "Grammar: Witness Gaps", data: { origin: ["[#status#] #record# — #guard#"], status: ["UNESTABLISHED", "H1_CONFLICT", "SEALED_CUSTODY"], record: ["Cross-agency filing", "Primary witness excerpt", "FOIA response gap"], guard: ["preserve verbatim without interpolation", "keep separate from institutional templates", "verify hash receipt before purge"] } },
+      somatic: { label: "Grammar: Somatic", data: { origin: ["#breath# · #anchor# (#tempo#)"], breath: ["Slow exhale", "Unclench jaw", "Rest eyes from screen"], anchor: ["quiet stillness of Śānta", "non-attachment to urgency", "one step at a time"], tempo: ["Largo 58 BPM", "≤ 680 Hz", "reversible"] } }
+    };
+    const BOUNDARIES = ["Ontological", "Pedagogical", "Epistemic", "Ethical", "Mathematical", "Computational", "Zen"];
+    const audio = new BoardAudioRouter();
+    const state = { grammarKey: "sanctuary", rasaId: "shringara", cards: [], nodes: [] };
+    const statusEl = document.getElementById("status");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const gramBox = document.getElementById("grammar-buttons");
+    Object.entries(GRAMMARS).forEach(([key, obj]) => {
+      const btn = document.createElement("button"); btn.textContent = obj.label;
+      if (key === state.grammarKey) btn.classList.add("active");
+      btn.onclick = () => { state.grammarKey = key; [...gramBox.children].forEach(b => b.classList.remove("active")); btn.classList.add("active"); statusEl.textContent = `Selected ${obj.label}.`; };
+      gramBox.appendChild(btn);
+    });
+
+    const rasaBox = document.getElementById("rasa-buttons");
+    NAVARASA_THREADS.forEach((r) => {
+      const btn = document.createElement("button");
+      btn.innerHTML = `<span class="dot" style="background:${r.tint}"></span>${r.name.split(" ")[0]} (${clampSafeHz(r.hz)}Hz)`;
+      if (r.id === state.rasaId) btn.classList.add("active");
+      btn.onclick = async () => {
+        state.rasaId = r.id; [...rasaBox.children].forEach(b => b.classList.remove("active")); btn.classList.add("active");
+        const res = await audio.triggerRasa(r.id);
+        statusEl.textContent = res.played ? `Chiming ${r.name} [${r.timbre}] at ${res.hz} Hz` : `Selected ${r.name} — tap "1. Sound: Muted" to hear chime.`;
+      };
+      rasaBox.appendChild(btn);
+    });
+
+    function drawCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) canvas.width = Math.floor(rect.width);
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = "#1f2630"; ctx.beginPath(); ctx.moveTo(20, h/2); ctx.lineTo(w-20, h/2); ctx.stroke();
+      state.nodes = [];
+      const n = state.cards.length;
+      if (!n) return;
+      state.cards.forEach((card, i) => {
+        const thread = NAVARASA_THREADS.find(r => r.id === card.rasa) || NAVARASA_THREADS[8];
+        const x = n === 1 ? w/2 : 65 + ((w - 130) * i) / (n - 1);
+        const y = (h/2) + (((card.seed % 9) - 4) * 12);
+        state.nodes.push({ x, y, card, thread });
+      });
+      for (let i = 0; i < state.nodes.length - 1; i++) {
+        const a = state.nodes[i], b = state.nodes[i+1];
+        ctx.strokeStyle = a.thread.tint + "88"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a.x, a.y);
+        ctx.bezierCurveTo((a.x+b.x)/2, a.y-25, (a.x+b.x)/2, b.y+25, b.x, b.y); ctx.stroke();
+      }
+      state.nodes.forEach((pt, i) => {
+        ctx.fillStyle = pt.thread.tint; ctx.beginPath(); ctx.arc(pt.x, pt.y, 10, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#e6edf3"; ctx.font = "11px monospace"; ctx.textAlign = "center";
+        ctx.fillText(`#${i+1} ${pt.thread.name.split(" ")[0]}`, pt.x, pt.y - 15);
+      });
+    }
+
+    canvas.onclick = async (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+      for (const pt of state.nodes) {
+        if (Math.hypot(cx - pt.x, cy - pt.y) <= 20) {
+          const res = await audio.triggerRasa(pt.card.rasa);
+          statusEl.textContent = res.played ? `Node #${pt.card.seed} (${pt.thread.name}): "${pt.card.text}"` : `Node #${pt.card.seed}: "${pt.card.text}"`;
+          break;
+        }
+      }
+    };
+
+    function render() {
+      const grid = document.getElementById("grid"); grid.innerHTML = "";
+      document.getElementById("card-count").textContent = `${state.cards.length} Tiles`;
+      state.cards.forEach((card, idx) => {
+        const thread = NAVARASA_THREADS.find(r => r.id === card.rasa) || NAVARASA_THREADS[8];
+        const el = document.createElement("article"); el.className = "card"; el.style.borderTopColor = thread.tint;
+el.innerHTML = <div style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);display:flex;justify-content:space-between;"><span>#${idx+1} · ${thread.name.split(" ")[0]} (${clampSafeHz(thread.hz)}Hz)</span><span>Seed ${card.seed}</span></div><div style="font-size:0.86rem;">${card.text}</div>;
+const row = document.createElement("div"); row.className = "btn-group"; row.style.margin = "0";
+const cBtn = document.createElement("button"); cBtn.textContent = "Chime"; cBtn.onclick = () => audio.triggerRasa(card.rasa);
+const dBtn = document.createElement("button"); dBtn.textContent = "Remove"; dBtn.onclick = () => { state.cards.splice(idx, 1); render(); };
+row.append(cBtn, dBtn);
+const auditRow = document.createElement("div"); auditRow.className = "audit-tags";
+BOUNDARIES.forEach((b) => {
+const tBtn = document.createElement("button"); tBtn.className = "tag-btn" + (card.boundaries.includes(b) ? " checked" : ""); tBtn.textContent = b;
+tBtn.onclick = () => { card.boundaries = card.boundaries.includes(b) ? card.boundaries.filter(x => x !== b) : [...card.boundaries, b]; audio.triggerRasa(card.rasa); render(); };
+auditRow.appendChild(tBtn);
+});
+el.append(row, auditRow); grid.appendChild(el);
+});
+drawCanvas();
+}
+function addCard(seed, rasaId, customText = "") {
+const thread = NAVARASA_THREADS.find(r => r.id === rasaId) || NAVARASA_THREADS[8];
+const text = customText.trim() || expandCard(seed, GRAMMARS[state.grammarKey].data);
+state.cards.push({ id: tile-${Date.now()}-${state.cards.length}, seed: Number(seed), rasa: thread.id, pitch_hz: clampSafeHz(thread.hz), boundaries: [thread.boundary], text });
+render();
+}
+document.getElementById("btn-mute").onclick = (e) => { const m = audio.toggleMute(); e.target.textContent = m ? "1. Sound: Muted" : "1. Sound: Active (≤680Hz)"; e.target.classList.toggle("active", !m); };
+document.getElementById("btn-backend").onclick = (e) => { const n = audio.mode === "synth" ? "wav" : "synth"; audio.setMode(n); e.target.textContent = n === "wav" ? "Audio: Local .wav Stems" : "Audio: WebAudio Synth"; };
+document.getElementById("btn-audit").onclick = (e) => { const on = document.body.classList.toggle("audit-mode"); e.target.textContent = on ? "7-Boundary Audit: On" : "7-Boundary Audit: Off"; e.target.classList.toggle("active", on); };
+document.getElementById("btn-add-card").onclick = () => { const sIn = document.getElementById("seed-input"), cIn = document.getElementById("custom-note"), seed = parseInt(sIn.value, 10) || 1; addCard(seed, state.rasaId, cIn.value); sIn.value = seed + 1; cIn.value = ""; audio.triggerRasa(state.rasaId); };
+document.getElementById("btn-export").onclick = () => { const snap = { schema: "zen-acoustic-thoughtboard-v1", exported_at: new Date().toISOString(), invariants: { cloud_egress_bytes: 0, max_audio_hz: 680 }, cards: state.cards }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" })); a.download = thoughtboard-${Date.now()}.json; a.click(); };
+window.onresize = drawCanvas;
+addCard(42, "shringara", "Canopy: Keep expressive sanctuary notes separate from search indexes.");
+addCard(108, "karuna", "Epistemic & Ethical: Preserve missing records verbatim as UNESTABLISHED.");
+addCard(256, "shanta");
+
+
+
