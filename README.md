@@ -1,4 +1,4 @@
-# 🌸🪷 `zen-acoustic-thoughtboard` under construction 🏗 
+# 🌸🪷 `zen-acoustic-thoughtboard` · Under Construction 🏗️
 
 **A zero-dependency, offline-first higher-order spatial thought board pairing visual grammars with *Navarasa* pentatonic chimes, Seven-Boundary contemplative audits, and dual-backend edge synthesis.**
 
@@ -6,14 +6,24 @@
 
 ---
 
-## 🧩 What This Basic Scaffolding Shows
+## 📊 `v0.1.0` Empirical Baseline & Telemetry
 
-Even in its initial prototype form, the minimal repository layout (`index.html`, `src/board-grammar.js`, `src/board-audio.js`, `scripts/render_stems.sh`) demonstrates four core architectural patterns:
+Commit `7f394a5` (`v0.1.0`) was verified on an ARM64 Android tablet (`Termux` / `127.0.0.1:8090`, `3/3` `node --test` checks passing). Primary artifacts and diagnostic findings are archived in `preprints/`:
+
+* **Diagnostic Preprint:** [`preprints/Preprint-01-v01-Audit-And-Accessibility-Roadmap.md`](preprints/Preprint-01-v01-Audit-And-Accessibility-Roadmap.md) — Audits the `v0.1.0` loopback session and specifies `v0.2.0` remediations.
+* **Visual & JSON Telemetry (`preprints/Telemetry/`):**
+  * `baseline.jpg` — Initial `v0.1.0` 3-tile constellation view (`#42 Śṛṅgāra`, `#108 Karuṇa`, `#256 Śānta`) with mute-by-default WebAudio governance.
+  * `Hello-world.jpg` — Live 4-tile session demonstrating custom entry (`"Hello world"`), HTML5 Bezier constellation updates, and active `7-Boundary Audit` tags.
+  * Exported `zen-acoustic-thoughtboard-v1` JSON snapshot (`cloud_egress_bytes: 0`, `max_audio_hz: 680`), serving as the input contract for external search sidecars (`Witness-Substrate-Lab`).
+
+---
+
+## 🧩 What the `v0.1.0` Architecture Shows
 
 1. **🎛️ Dual-Backend Edge Audio (`Synth` ↔ `.wav`):** Constrained devices do not have to choose between harsh oscillator buzzers and multi-gigabyte DAWs. The audio router defaults to a zero-storage procedural WebAudio synthesizer (`< 8 KB`) and seamlessly crossfades to pre-rendered `.wav` stems (`FluidSynth` + `SoX`) only when local storage permits.
 2. **🔇 Sensory-Safe Acoustic Boundaries:** Sound is **mute-by-default** and strictly bounded by a `680 Hz` low-pass ceiling, preventing shrill harmonic fatigue and ensuring audio acts purely as a calm, non-activating sensory layer.
 3. **🎲 Seeded Deterministic Grammar Expansion:** Using a Lehmer/Park-Miller integer PRNG (`(s * 48271n) % 2147483647n`), Tracery-style `#symbol#` templates expand into contemplative prompt cards with 100% replay reproducibility and zero neural weights.
-4. **🏛️ Three-Tier Spatial Orientation:** Organizes thoughts into **Canopy** (grounding anchors), **Bridge** (expressive ↔ analytical links), and **Floor** (interactive constellation tiles) without database lock-in.
+4. **🏛️ Three-Tier Spatial Orientation:** Organizes thoughts into **Canopy** (grounding anchors), **Bridge** (expressive ↔ analytical links), and **Floor** (interactive HTML5 `<canvas>` constellation & tiles) without database lock-in.
 
 ---
 
@@ -33,7 +43,7 @@ To support calm, rigorous audits across software repositories, theoretical prepr
 
 ---
 
-## 🗺️ Technical & Mathematical Roadmap
+## 🗺️ Technical & Mathematical Roadmap (`v0.1.0` $\to$ `v0.2.0`)
 
 ### 📐 Phase 1: Fixed-Point Arithmetic & Deterministic PRNG (`Q16.16`)
 * **🔢 Zero-Float Envelope & Pitch Math (`FP_OPS = 0`):** Migrate WebAudio gain curves, filter cutoffs, and pan coordinates to `Q16.16` fixed-point integers (`1.0 = 65536`) to eliminate cross-platform floating-point drift on ARM64 vs. x86_64.
@@ -41,14 +51,14 @@ To support calm, rigorous audits across software repositories, theoretical prepr
 * **🧬 Recursive Grammar Modifiers:** Extend `board-grammar.js` with full Tracery-compatible string modifiers (`.capitalize`, `.a`, `.s`, `.ed`) and cycle-detection guards.
 
 ### 🎵 Phase 2: *Navarasa* Harmonic Lattice & Psychoacoustic DSP
-* **🪷 Complete 9-Thread *Navarasa* Mapping:** Expand the initial 3-note scale (`love`, `joy`, `stillness`) to all nine classical *Rasas* (*Śṛṅgāra* C4 `261.63 Hz` → *Śānta* G5 `783.99 Hz`) mapped to distinct pastel tints and physical-modeling timbres (felt piano, kalimba, marimba, bowed cello, flute harmonics).
+* **🪷 Sub-680 Hz Pentatonic Retuning (`v0.2.0`):** Shift the 9-thread *Navarasa* scale cleanly into `[130.81 Hz, 659.25 Hz]` so *Śānta* resolves as a pure consonant fifth rather than clipping against the `680 Hz` ceiling (`20.75 Hz` beating identified in `Preprint-01`).
 * **🌊 Just Intonation & Pentatonic Ratio Matrices:** Replace hardcoded decimal frequencies with exact rational frequency ratios ($1:1, 9:8, 5:4, 3:2, 5:3, 2:1$) computed in integer arithmetic for beat-free harmonic resonance.
 * **🎚️ Automated CI Spectral Mastering (`LUFS-I` & `<= 680 Hz`):** Add a headless Python diagnostic script in GitHub Actions to verify that rendered `.wav` stems pass integrated loudness targets (`-18 LUFS`), `120 Hz` low-end mud cuts, and `<= 680 Hz` low-pass roll-offs before publishing release artifacts.
 
-### 🕸️ Phase 3: Spatial Topology, Contemplative Audits & Graph Invariants
-* **🏷️ Interactive 7-Boundary Audit Overlay:** Add a toggleable audit checklist mode in `index.html` allowing sticky notes to be tagged across **Ontological, Pedagogical, Epistemic, Ethical, Mathematical, Computational, and Zen** planes, chiming their corresponding *Navarasa* pitch upon resolution.
-* **🔗 Interactive Constellation Edges (`SVG` / `Canvas`):** Render non-crossing curved Bezier threads between related notes on the **Floor**, enforcing **sealed adjacency** (notes align harmonically without overwriting each other's text).
-* **♿ Non-Visual Teleprinter & Braille Parity:** Add `aria-live="polite"` announcements and Unicode Braille harmonic indicators (`U+2800`–`U+28FF`) so screen-reader users can navigate the spatial board and trigger chimes via keyboard shortcuts.
+### 🕸️ Phase 3: Split-Screen Audits, Guide Canvases & Accessibility (`v0.2.0`)
+* **🪟 Split-Screen Audit Mode & Overall Thread Tracker:** Pin the HTML5 constellation canvas alongside a live aggregate rollup of all **7 Boundaries** and **9 *Rasas*** so tagging cards never pushes the spatial map off-screen on tablet viewports.
+* **🖼️ Interactive Guide Canvases:** Add a mode switcher to the `<canvas>` viewport offering **Constellation View**, **Spatial Altitude & Membrane Map**, and **7-Boundary & *Navarasa* Lattice** visual explainers.
+* **♿ Keyboard & Screen-Reader Canvas Parity:** Mirror canvas nodes as focusable DOM shadow controls (`Tab` / `Enter` / `Arrow` navigation) alongside `aria-live="polite"` announcements and Unicode Braille harmonic indicators (`U+2800`–`U+28FF`).
 * **🛡️ Pre-Flight Storage Guard (`scripts/termux_audit.sh`):** Provide a lightweight shell wrapper checking available `/data` blocks before cloning (`>= 250 MB` free space gate) and enforcing ephemeral cleanup.
 
 ---
@@ -66,7 +76,7 @@ cd zen-acoustic-thoughtboard
 python3 -m http.server 8090 --bind 127.0.0.1 &
 SERVER_PID=\$!
 
-# 3. Audit, export signed JSON/HTML snapshot to Downloads/, then stop server
+# 3. Audit, export JSON snapshot to Downloads/, then stop server
 kill \$SERVER_PID
 
 # 4. Seal, Push (if modified), and Purge local working tree & caches
