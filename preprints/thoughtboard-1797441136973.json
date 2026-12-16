@@ -1,0 +1,50 @@
+{
+  "schema": "zen-acoustic-thoughtboard-v1",
+  "exported_at": "2026-12-16T17:12:16.938Z",
+  "invariants": {
+    "cloud_egress_bytes": 0,
+    "max_audio_hz": 680
+  },
+  "cards": [
+    {
+      "id": "tile-1797440965050-0",
+      "seed": 42,
+      "rasa": "shringara",
+      "pitch_hz": 261.63,
+      "boundaries": [
+        "Ontological"
+      ],
+      "text": "Canopy: Keep expressive sanctuary notes separate from search indexes."
+    },
+    {
+      "id": "tile-1797440965181-1",
+      "seed": 108,
+      "rasa": "karuna",
+      "pitch_hz": 392,
+      "boundaries": [
+        "Ethical"
+      ],
+      "text": "Epistemic & Ethical: Preserve missing records verbatim as UNESTABLISHED."
+    },
+    {
+      "id": "tile-1797440965194-2",
+      "seed": 256,
+      "rasa": "shanta",
+      "pitch_hz": 680,
+      "boundaries": [
+        "Zen"
+      ],
+      "text": "All series share one sanctuary — Check Epistemic alignment before exporting (Bībhatsa)"
+    },
+    {
+      "id": "tile-1797441063963-3",
+      "seed": 42,
+      "rasa": "shringara",
+      "pitch_hz": 261.63,
+      "boundaries": [
+        "Ontological"
+      ],
+      "text": "Hello world"
+    }
+  ]
+}
