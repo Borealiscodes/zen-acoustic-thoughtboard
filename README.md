@@ -58,7 +58,7 @@ To support calm, rigorous audits across software repositories, theoretical prepr
 ### 🕸️ Phase 3: Split-Screen Audits, Guide Canvases & Accessibility (`v0.2.0`)
 * **🪟 Split-Screen Audit Mode & Overall Thread Tracker:** Pin the HTML5 constellation canvas alongside a live aggregate rollup of all **7 Boundaries** and **9 *Rasas*** so tagging cards never pushes the spatial map off-screen on tablet viewports.
 * **🖼️ Interactive Guide Canvases:** Add a mode switcher to the `<canvas>` viewport offering **Constellation View**, **Spatial Altitude & Membrane Map**, and **7-Boundary & *Navarasa* Lattice** visual explainers.
-* **♿ Keyboard & Screen-Reader Canvas Parity:** Mirror canvas nodes as focusable DOM shadow controls (`Tab` / `Enter` / `Arrow` navigation) alongside `aria-live="polite"` announcements and Unicode Braille harmonic indicators (`U+2800`–`U+28FF`).
+* **🌳  Keyboard & Screen-Reader Canvas Parity:** Mirror canvas nodes as focusable DOM shadow controls (`Tab` / `Enter` / `Arrow` navigation) alongside `aria-live="polite"` announcements and Unicode Braille harmonic indicators (`U+2800`–`U+28FF`).
 * **🛡️ Pre-Flight Storage Guard (`scripts/termux_audit.sh`):** Provide a lightweight shell wrapper checking available `/data` blocks before cloning (`>= 250 MB` free space gate) and enforcing ephemeral cleanup.
 
 ---
