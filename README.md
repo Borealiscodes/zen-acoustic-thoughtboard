@@ -1,4 +1,4 @@
-# 🌸🪷 `zen-acoustic-thoughtboard`
+# 🌸🪷 `zen-acoustic-thoughtboard` under construction 🏗 
 
 **A zero-dependency, offline-first higher-order spatial thought board pairing visual grammars with *Navarasa* pentatonic chimes, Seven-Boundary contemplative audits, and dual-backend edge synthesis.**
 
